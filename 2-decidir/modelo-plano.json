@@ -1,0 +1,14 @@
+{
+  "titulo": "Uma frase com a conclusão",
+  "resumo": "Como está o banco, em duas ou três frases.",
+  "tabelas": {
+    "dbo.PedidoCliente": {"area": "Vendas", "nova": "pedidos", "acao": "juntar", "motivo": "Repete a tabela Pedidos."},
+    "dbo.Pedidos": {"area": "Vendas", "nova": "pedidos", "acao": "juntar", "motivo": "Fica como tabela única."}
+  },
+  "novas": [
+    {"nome": "arquivos", "area": "Sistema", "motivo": "Guarda caminho, hash e tamanho dos arquivos."}
+  ],
+  "problemas": [
+    {"gravidade": "Alta", "titulo": "Dinheiro como texto", "achado": "Coluna Valor em Pedidos.", "acao": "Criar coluna numérica, converter e conferir."}
+  ]
+}

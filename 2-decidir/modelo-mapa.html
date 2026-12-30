@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa do banco</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#14110f,#f1ede7);--mut:light-dark(#5b554e,#b0a89e);--pan:light-dark(#fff,#24211e);--red:light-dark(#c8371e,#ff7a5e);
+--manter:var(--pan);--corrigir:light-dark(#f6cfc5,#5a2a20);--juntar:light-dark(#bcd3e6,#25445c);--enxugar:light-dark(#e2b04a,#6e4d0c);--decidir:light-dark(#d9cbe8,#463557);--nova:light-dark(#cfe3c4,#2f4a26)}
+*{box-sizing:border-box;min-width:0}body{margin:0;padding:32px max(4vw,16px);background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 8px;max-width:26ch}h2{margin:36px 0 8px}h3{margin:0 0 6px;font-size:16px}p{max-width:70ch;margin:0 0 12px}.mut{color:var(--mut)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}code{overflow-wrap:anywhere}:focus-visible{outline:3px solid var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.bar button{min-height:44px;padding:0 16px;border:2px solid;background:none;font-weight:700}.bar [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{flex:1 1 200px;min-height:44px;padding:0 12px;border:2px solid;background:var(--pan)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:12px}.key i{display:inline-block;width:14px;height:14px;border:1px solid;margin-right:6px;vertical-align:-2px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}#map{columns:2;column-gap:20px}.area{break-inside:avoid;border-top:2px solid;padding:8px 0 18px}
+.tb{display:flex;flex-wrap:wrap;gap:5px}.tb button{border:1px solid;padding:7px 9px;font-size:14px;text-align:left;overflow-wrap:anywhere}.tb .off{opacity:.22}.tb .rel{outline:3px solid var(--red)}.tb .sel{outline:4px solid}
+#det{background:var(--pan);padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}#det h2{margin:0;font-size:21px;overflow-wrap:anywhere}#det li{padding:5px 0;font-size:14px;border-bottom:1px solid #8885}#det ul{list-style:none;padding:0}#det button{border:0;background:none;padding:0;text-decoration:underline;text-align:left;overflow-wrap:anywhere}
+.pr{display:grid;grid-template-columns:90px 1fr 1fr;gap:4px 24px;padding:14px 0;border-top:1px solid}.pr p{margin:0}
+@media(max-width:900px){.work,.pr{grid-template-columns:minmax(0,1fr)}#det{position:static;max-height:none}}@media(max-width:620px){#map{columns:1}}
+</style></head><body>
+<h1 id="tt"></h1><p id="rs"></p>
+<div class="bar"><button id="v0" aria-pressed="true"></button><button id="v1" aria-pressed="false"></button><input id="q" type="search" placeholder="Buscar tabela ou coluna" aria-label="Buscar tabela ou coluna"></div>
+<div class="key" id="key"></div><div class="work"><div id="map"></div><aside id="det" aria-live="polite"></aside></div><section id="prob"></section>
+<script>{
+const X=/*DADOS*/null,D=X.tabelas,$=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N={manter:'Manter',corrigir:'Corrigir',juntar:'Juntar',enxugar:'Enxugar',decidir:'Decidir',nova:'Tabela nova'};
+const M=new Map;for(const x of D){const o=M.get(x.d);o?o.s.push(x):M.set(x.d,{a:x.a,k:x.d,n:x.d,g:x.g,s:[x]})}
+for(const n of X.novas)if(!M.has(n.nome))M.set(n.nome,{a:n.area,k:n.nome,n:n.nome,g:'nova',m:n.motivo,s:[]});
+const H=D.map(x=>({a:x.a,k:x.t,n:x.t,g:x.g,s:[x]})),F=[...M.values()];let dep=0,sel=D[0]?.t;
+const cor=g=>N[g]?g:'manter',lig=(k)=>`<button data-k="${E(k)}">${E(k)}</button>`;
+function map(){const L=dep?F:H,q=$('q').value.trim().toLowerCase(),R=new Set;if(!dep)for(const x of D)for(const c of x.c)if(c[2]){if(x.t==sel)R.add(c[2]);if(c[2]==sel)R.add(x.t)}
+const ok=x=>!q||x.n.toLowerCase().includes(q)||x.s.some(y=>y.t.toLowerCase().includes(q)||y.c.some(c=>c[0].toLowerCase().includes(q)));
+$('map').innerHTML=[...new Set(L.map(x=>x.a))].map(a=>`<div class="area"><h3>${E(a)}</h3><div class="tb">${L.filter(x=>x.a==a).map(x=>`<button data-k="${E(x.k)}" style="background:var(--${cor(x.g)})" class="${ok(x)?'':'off '}${x.k==sel?'sel':R.has(x.k)?'rel':''}">${E(x.n)}${dep?'':` <small>${x.s[0].l}</small>`}</button>`).join('')}</div></div>`).join('')}
+function det(){const x=(dep?F:H).find(y=>y.k==sel);if(!x)return $('det').innerHTML='';if(dep){$('det').innerHTML=`<h2>${E(x.n)}</h2><p><b>${N[cor(x.g)]}</b></p>${x.m?`<p>${E(x.m)}</p>`:''}<ul>${x.s.map(y=>`<li>Vem de <code>${E(y.t)}</code><br>${E(y.m)}</li>`).join('')}</ul>`;return}
+const t=x.s[0],u=[...new Set(D.filter(y=>y.c.some(c=>c[2]==sel)).map(y=>y.t))];
+$('det').innerHTML=`<h2>${E(t.t)}</h2><p class="mut">${t.l} linhas, ${t.c.length} colunas</p>${X.plano?`<p><b>${N[cor(t.g)]}.</b> ${E(t.m)}<br>Vira <code>${E(t.d)}</code></p>`:''}${u.length?`<h3>Usada por</h3><p>${u.map(lig).join(', ')}</p>`:''}<ul>${t.c.map(c=>`<li><code>${E(c[0])}</code> <span class="mut">${E(c[1])}</span>${c[2]?'<br>aponta para '+lig(c[2]):''}</li>`).join('')}</ul>`}
+const draw=()=>{map();det()},ver=n=>{if(n==dep)return;sel=n?D.find(x=>x.t==sel)?.d:(M.get(sel)?.s[0]||D[0]).t;dep=n;$('v0').setAttribute('aria-pressed',!n);$('v1').setAttribute('aria-pressed',!!n);draw()};
+$('tt').textContent=X.titulo;$('rs').textContent=X.resumo;$('v0').textContent=`Hoje: ${H.length} tabelas`;$('v1').textContent=`Depois: ${F.length}`;$('v1').hidden=$('key').hidden=!X.plano;if(!X.plano)$('key').style.display='none';
+$('key').innerHTML=Object.keys(N).map(g=>`<span><i style="background:var(--${g})"></i>${N[g]}</span>`).join('');
+$('prob').innerHTML=X.problemas.length?'<h2>Problemas, do mais grave ao mais leve</h2>'+X.problemas.map(p=>`<div class="pr"><b>${E(p.gravidade)}</b><div><h3>${E(p.titulo)}</h3><p>${E(p.achado)}</p></div><p>${E(p.acao)}</p></div>`).join(''):'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.k;draw();$('det').scrollTop=0}});$('v0').onclick=()=>ver(0);$('v1').onclick=()=>ver(1);$('q').oninput=map;draw();
+}</script></body></html>

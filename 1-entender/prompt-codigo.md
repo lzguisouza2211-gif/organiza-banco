@@ -1,5 +1,7 @@
 # Prompt: quem usa cada tabela
 
+Alternativa à tarefa 1 do `REGRAS.md`, para usar direto na pasta do sistema.
+
 Rode na IA de código, dentro do repositório do sistema. Salve o resultado fora deste repositório ou em `saida/`.
 
 ```text

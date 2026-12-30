@@ -18,11 +18,28 @@ Método para entender, organizar e, se fizer sentido, migrar um banco de dados s
 
 Arrumar e migrar são etapas separadas: se algo quebrar, você sabe qual das duas causou. Dá para parar na fase 4 e já sair com o banco organizado.
 
-## Como começar
+## Como usar
 
-1. Rode `1-entender/raio-x-banco.sql` e salve o resultado em JSON como `saida/estrutura.json`.
-2. Rode `python 1-entender/diagnosticar.py saida/estrutura.json`.
-3. Leia `saida/diagnostico.md` e siga o README da fase 1.
+Você precisa de Python 3 e de uma IA que leia arquivos, como o Claude Code. As instruções dela estão no [REGRAS.md](REGRAS.md).
+
+| Passo | Quem faz | Como |
+| --- | --- | --- |
+| 1 | Você | Rode `1-entender/raio-x-banco.sql` no banco e salve como `saida/estrutura.json` |
+| 2 | Script | `python3 1-entender/diagnosticar.py saida/estrutura.json` |
+| 3 | IA | "Faça a tarefa 1. O código está em `<caminho>`" |
+| 4 | IA | "Faça a tarefa 2" (cruza banco e código) |
+| 5 | IA e você | "Faça a tarefa 3". Você roda a consulta e salva `saida/contagem.json` |
+| 6 | IA | "Faça a tarefa 4" (modelo novo) |
+| 7 | Script | `python3 2-decidir/gerar-mapa.py` e abra `saida/mapa.html` |
+| 8 | IA e você | "Faça a tarefa 5" e leve para aprovação |
+| 9 | IA e você | "Faça a tarefa 6 para a área `<nome>`", uma por vez |
+| 10 | IA e você | "Faça a tarefa 7", se a migração for aprovada |
+
+Para a IA enxergar o código do sistema, abra assim, dentro desta pasta:
+
+```bash
+claude --add-dir /caminho/do/sistema
+```
 
 ## Regras
 

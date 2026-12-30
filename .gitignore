@@ -1,6 +1,7 @@
 saida/
 *.csv
 *.json
+!2-decidir/modelo-plano.json
 *.bak
 *.bacpac
 *.dump
