@@ -1,0 +1,9 @@
+saida/
+*.csv
+*.json
+*.bak
+*.bacpac
+*.dump
+.env
+.env.*
+__pycache__/
